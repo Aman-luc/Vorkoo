@@ -107,7 +107,8 @@ document.addEventListener('DOMContentLoaded', () => {
         localStorage.setItem('vorkoo-current-user', JSON.stringify({
           fullName: 'Demo User',
           email: 'demo@vorkoo.app',
-          isDemo: true
+          isDemo: true,
+          profession: 'designer'
         }));
       } catch (err) {
         console.warn('Could not set demo session in localStorage:', err);

@@ -654,7 +654,8 @@
         // Authentication successful: set active session
         localStorage.setItem(SESSION_STORAGE_KEY, JSON.stringify({
           fullName: user.fullName || "User",
-          email: user.email
+          email: user.email,
+          profession: user.profession || null
         }));
 
         window.location.href = '../Vor-home/home.html#dashboard';
@@ -695,7 +696,8 @@
             localStorage.setItem('vorkoo-current-user', JSON.stringify({
               fullName: 'Demo User',
               email: 'demo@vorkoo.app',
-              isDemo: true
+              isDemo: true,
+              profession: 'designer'
             }));
           } catch (e) {
             console.warn('Could not set demo session', e);

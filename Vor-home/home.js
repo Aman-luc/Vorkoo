@@ -30,7 +30,8 @@
   const DEMO_USER = {
     fullName: "Demo User",
     email: "demo@vorkoo.app",
-    isDemo: true
+    isDemo: true,
+    profession: "designer"
   };
 
   let currentUser = getCurrentUser();
@@ -46,9 +47,259 @@
     }
   } else if (currentUser.email === "demo@vorkoo.app") {
     currentUser.isDemo = true;
+    if (!currentUser.profession) {
+      currentUser.profession = "designer";
+    }
+  } else if (!currentUser.profession) {
+    // Check if the registered account already has a saved profession in vorkoo-users
+    try {
+      const rawUsers = localStorage.getItem("vorkoo-users");
+      if (rawUsers) {
+        const parsed = JSON.parse(rawUsers);
+        if (Array.isArray(parsed)) {
+          const matched = parsed.find(u => u && u.email && normalizeEmail(u.email) === normalizeEmail(currentUser.email));
+          if (matched && matched.profession) {
+            currentUser.profession = matched.profession;
+            try {
+              localStorage.setItem(SESSION_STORAGE_KEY, JSON.stringify(currentUser));
+            } catch (e) {}
+          }
+        }
+      }
+    } catch (e) {
+      console.warn("Could not check vorkoo-users for profession", e);
+    }
   }
 
   const isDemoMode = Boolean(currentUser && (currentUser.isDemo || currentUser.email === "demo@vorkoo.app"));
+
+  // --- Profession Definitions & Metadata ---
+  const PROFESSIONS = [
+    {
+      id: "web_dev",
+      title: "Web Developer / Digital Freelancer",
+      badge: "Web Developer",
+      desc: "Web apps, landing pages, frontend/backend engineering & bug fixes",
+      iconSvg: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 18 22 12 16 6"></polyline><polyline points="8 6 2 12 8 18"></polyline></svg>`,
+      fields: [
+        {
+          key: "projectType",
+          label: "Project Type",
+          type: "select",
+          options: ["Web App", "Landing Page", "Backend/API", "Full-Stack", "Maintenance", "Other"],
+          placeholder: "Select Project Type (Optional)"
+        },
+        {
+          key: "deliverables",
+          label: "Key Deliverables",
+          type: "text",
+          placeholder: "e.g. GitHub repo, staging link, API docs"
+        }
+      ]
+    },
+    {
+      id: "advocate",
+      title: "Advocate / Legal Professional",
+      badge: "Advocate / Legal",
+      desc: "Legal consultations, contracts, court hearings, notices & filings",
+      iconSvg: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m16 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z"></path><path d="m2 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z"></path><path d="M7 21h10"></path><path d="M12 3v18"></path><path d="M3 7h2c2 0 5-1 7-2 2 1 5 2 7 2h2"></path></svg>`,
+      fields: [
+        {
+          key: "matterType",
+          label: "Matter Type",
+          type: "select",
+          options: ["Legal Consultation", "Contract Drafting", "Court Appearance", "Legal Notice", "Compliance", "Other"],
+          placeholder: "Select Matter Type (Optional)"
+        },
+        {
+          key: "caseReference",
+          label: "Case / Matter Reference",
+          type: "text",
+          placeholder: "e.g. Suit No. 142/2026, High Court"
+        }
+      ]
+    },
+    {
+      id: "tutor",
+      title: "Tutor / Teacher",
+      badge: "Tutor / Educator",
+      desc: "Subject coaching, student batches, syllabus sessions & test prep",
+      iconSvg: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1-2.5-2.5Z"></path><path d="M6 6h10"></path><path d="M6 10h10"></path></svg>`,
+      fields: [
+        {
+          key: "subject",
+          label: "Subject / Course",
+          type: "text",
+          placeholder: "e.g. Grade 10 Mathematics, Physics IIT-JEE"
+        },
+        {
+          key: "batchSchedule",
+          label: "Batch / Class Schedule",
+          type: "text",
+          placeholder: "e.g. Weekend Batch A, Mon-Wed-Fri 5 PM"
+        }
+      ]
+    },
+    {
+      id: "designer",
+      title: "Designer / Creative Professional",
+      badge: "Designer / Creative",
+      desc: "Brand identity, UI/UX systems, graphics, illustrations & asset packs",
+      iconSvg: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="13.5" cy="6.5" r=".5" fill="currentColor"></circle><circle cx="17.5" cy="10.5" r=".5" fill="currentColor"></circle><circle cx="8.5" cy="7.5" r=".5" fill="currentColor"></circle><circle cx="6.5" cy="12.5" r=".5" fill="currentColor"></circle><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.926 0 1.648-.746 1.648-1.688 0-.437-.18-.835-.437-1.125-.29-.289-.438-.652-.438-1.125a1.64 1.64 0 0 1 1.668-1.668h1.996c3.051 0 5.563-2.512 5.563-5.563C22 6.5 17.5 2 12 2Z"></path></svg>`,
+      fields: [
+        {
+          key: "deliverableType",
+          label: "Deliverable Type",
+          type: "select",
+          options: ["Brand Identity", "UI/UX Design", "Design System", "Social Media Pack", "Illustration", "Other"],
+          placeholder: "Select Deliverable Type (Optional)"
+        },
+        {
+          key: "toolFormat",
+          label: "Primary Tool / Format",
+          type: "text",
+          placeholder: "e.g. Figma System, Adobe Illustrator .ai, Print PDF"
+        }
+      ]
+    },
+    {
+      id: "consultant",
+      title: "Consultant / Business Consultant",
+      badge: "Business Consultant",
+      desc: "Strategic advisory, process audits, client retainers & roadmaps",
+      iconSvg: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21.21 15.89A10 10 0 1 1 8 2.83"></path><path d="M22 12A10 10 0 0 0 12 2v10z"></path></svg>`,
+      fields: [
+        {
+          key: "engagementType",
+          label: "Engagement Type",
+          type: "select",
+          options: ["Hourly Advisory", "Monthly Retainer", "Process Audit", "Feasibility Study", "Workshop", "Other"],
+          placeholder: "Select Engagement Type (Optional)"
+        },
+        {
+          key: "deliverableOutput",
+          label: "Deliverable / Output",
+          type: "text",
+          placeholder: "e.g. Executive slide deck, Quarterly strategy plan"
+        }
+      ]
+    },
+    {
+      id: "other",
+      title: "Other / Custom Work",
+      badge: "Custom Workspace",
+      desc: "Custom milestones, services, projects & general-purpose workflow",
+      iconSvg: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"></path></svg>`,
+      fields: [
+        {
+          key: "workCategory",
+          label: "Work Category",
+          type: "text",
+          placeholder: "e.g. Content Writing, Photography, Financial Audit"
+        },
+        {
+          key: "deliverableSummary",
+          label: "Deliverable Summary",
+          type: "text",
+          placeholder: "e.g. Specific scope and delivery milestones"
+        }
+      ]
+    }
+  ];
+
+  function getProfessionMeta(professionId) {
+    if (!professionId) return null;
+    return PROFESSIONS.find(p => p.id === professionId) || null;
+  }
+
+  function truncateSummaryText(str, maxLen = 35) {
+    if (!str || str.length <= maxLen) return str;
+    return str.substring(0, maxLen).trim() + "…";
+  }
+
+  function getWorkProfessionSummary(item) {
+    if (!item || !item.profession || !item.professionData || typeof item.professionData !== "object") return "";
+    const p = item.professionData;
+    switch (item.profession) {
+      case "web_dev": {
+        const pt = p.projectType ? p.projectType.trim() : "";
+        const deliv = p.deliverables ? truncateSummaryText(p.deliverables.trim(), 28) : "";
+        if (pt && deliv) return `${pt} • ${deliv}`;
+        return pt || deliv || "";
+      }
+      case "advocate": {
+        const mt = p.matterType ? p.matterType.trim() : "";
+        const cr = p.caseReference ? truncateSummaryText(p.caseReference.trim(), 28) : "";
+        if (mt && cr) return `${mt} • ${cr}`;
+        return mt || cr || "";
+      }
+      case "tutor": {
+        const sub = p.subject ? p.subject.trim() : "";
+        const sched = p.batchSchedule ? truncateSummaryText(p.batchSchedule.trim(), 28) : "";
+        if (sub && sched) return `${sub} • ${sched}`;
+        return sub || sched || "";
+      }
+      case "designer": {
+        const dt = p.deliverableType ? p.deliverableType.trim() : "";
+        const tf = p.toolFormat ? truncateSummaryText(p.toolFormat.trim(), 28) : "";
+        if (dt && tf) return `${dt} • ${tf}`;
+        return dt || tf || "";
+      }
+      case "consultant": {
+        const et = p.engagementType ? p.engagementType.trim() : "";
+        const output = p.deliverableOutput ? truncateSummaryText(p.deliverableOutput.trim(), 28) : "";
+        if (et && output) return `${et} • ${output}`;
+        return et || output || "";
+      }
+      case "other": {
+        const cat = p.workCategory ? p.workCategory.trim() : "";
+        const sum = p.deliverableSummary ? truncateSummaryText(p.deliverableSummary.trim(), 28) : "";
+        if (cat && sum) return `${cat} • ${sum}`;
+        return cat || sum || "";
+      }
+      default: {
+        const vals = Object.values(p)
+          .filter(v => typeof v === "string" && v.trim().length > 0)
+          .map(v => truncateSummaryText(v.trim(), 28));
+        return vals.join(" • ");
+      }
+    }
+  }
+
+  function saveUserProfession(professionId) {
+    if (!currentUser || !professionId) return;
+
+    currentUser.profession = professionId;
+
+    // 1. Update session storage
+    try {
+      localStorage.setItem(SESSION_STORAGE_KEY, JSON.stringify(currentUser));
+    } catch (e) {
+      console.warn("Failed to persist profession to session:", e);
+    }
+
+    // 2. Update vorkoo-users entry for the user if registered account
+    if (!currentUser.isDemo && currentUser.email && currentUser.email !== "demo@vorkoo.app") {
+      try {
+        const rawUsers = localStorage.getItem("vorkoo-users");
+        if (rawUsers) {
+          const parsed = JSON.parse(rawUsers);
+          if (Array.isArray(parsed)) {
+            const userIndex = parsed.findIndex(u => u && u.email && normalizeEmail(u.email) === normalizeEmail(currentUser.email));
+            if (userIndex !== -1) {
+              parsed[userIndex].profession = professionId;
+              localStorage.setItem("vorkoo-users", JSON.stringify(parsed));
+            }
+          }
+        }
+      } catch (e) {
+        console.warn("Failed to update profession in vorkoo-users:", e);
+      }
+    }
+
+    // 3. Update Settings and Header UI
+    updateUserInfoUI();
+  }
 
   // Helper to dynamically calculate ISO date strings relative to today for demo consistency
   function getDemoDateStr(offsetDays) {
@@ -70,6 +321,11 @@
         id: 101,
         title: "Brand Identity & Design System",
         client: "Apex Studio",
+        profession: "designer",
+        professionData: {
+          deliverableType: "Design System",
+          toolFormat: "Figma Component System"
+        },
         description: "Complete design token architecture, Figma component system, typography scale, and brand guidelines.",
         deadline: getDemoDateStr(2),
         priority: "High",
@@ -104,6 +360,11 @@
         id: 102,
         title: "Mobile App UI/UX Redesign",
         client: "Apex Studio",
+        profession: "designer",
+        professionData: {
+          deliverableType: "UI/UX Design",
+          toolFormat: "Figma & ProtoPie"
+        },
         description: "User research, wireframing, and interactive prototype for client companion mobile applications.",
         deadline: getDemoDateStr(5),
         priority: "Medium",
@@ -118,6 +379,11 @@
         id: 103,
         title: "Web App Dashboard Implementation",
         client: "Apex Studio",
+        profession: "web_dev",
+        professionData: {
+          projectType: "Web App",
+          deliverables: "React & Next.js Analytics Dashboard"
+        },
         description: "Analytics screens, dark/light theme tokens, data tables, and client reporting module.",
         deadline: getDemoDateStr(5),
         priority: "High",
@@ -139,6 +405,11 @@
         id: 104,
         title: "Annual Brand Styleguide Update",
         client: "Apex Studio",
+        profession: "designer",
+        professionData: {
+          deliverableType: "Brand Identity",
+          toolFormat: "Adobe Illustrator & PDF Guidelines"
+        },
         description: "Vector export cleanup, iconography set revision, and digital asset pack preparation.",
         deadline: getDemoDateStr(-10),
         priority: "Low",
@@ -160,6 +431,11 @@
         id: 105,
         title: "E-Commerce Checkout Flow & UX",
         client: "Horizon Retail",
+        profession: "designer",
+        professionData: {
+          deliverableType: "UI/UX Design",
+          toolFormat: "Figma Interactive Flow"
+        },
         description: "One-click checkout optimization, cart drawer UX, guest checkout, and payment options layout.",
         deadline: getDemoDateStr(12),
         priority: "Medium",
@@ -181,6 +457,11 @@
         id: 106,
         title: "Cloud Infrastructure Security Audit",
         client: "Nexus Cloud Systems",
+        profession: "consultant",
+        professionData: {
+          engagementType: "Process Audit",
+          deliverableOutput: "Security Audit Executive Report"
+        },
         description: "Vulnerability analysis, IAM permission review, VPC peering audit, and compliance checklist.",
         deadline: getDemoDateStr(-3),
         priority: "High",
@@ -463,6 +744,27 @@
         request.onerror = () => reject(request.error || new Error("Failed to clear work attachments from IndexedDB."));
         tx.oncomplete = () => resolve();
       });
+    },
+
+    async deleteForUser(targetEmail) {
+      const userEmail = normalizeEmail(targetEmail);
+      if (!userEmail) return;
+
+      const db = await this.getDB();
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction(this.STORE_NAME, "readwrite");
+        const store = tx.objectStore(this.STORE_NAME);
+        const index = store.index("by_user");
+        const request = index.getAllKeys(userEmail);
+        request.onsuccess = () => {
+          const keys = request.result || [];
+          keys.forEach(k => store.delete(k));
+        };
+        request.onerror = () => reject(request.error || new Error("Failed to clear user attachments from IndexedDB."));
+        tx.onerror = () => reject(tx.error || new Error("Failed to clear user attachments from IndexedDB."));
+        tx.onabort = () => reject(tx.error || new Error("IndexedDB transaction aborted while clearing user attachments."));
+        tx.oncomplete = () => resolve();
+      });
     }
   };
   window.AttachmentStore = AttachmentStore;
@@ -503,12 +805,20 @@
     if (!modal) return;
     modal.classList.add("is-open");
     modal.setAttribute("aria-hidden", "false");
+    document.body.classList.add("modal-open");
+    const scrollableBody = modal.querySelector(".work-modal-form, .conflict-modal-body, .invoice-modal-body, .profession-setup-dialog");
+    if (scrollableBody) {
+      scrollableBody.scrollTop = 0;
+    }
   }
 
   function closeModalElement(modal) {
     if (!modal) return;
     modal.classList.remove("is-open");
     modal.setAttribute("aria-hidden", "true");
+    if (!document.querySelector(".work-modal-backdrop.is-open")) {
+      document.body.classList.remove("modal-open");
+    }
   }
 
   // --- Formatting & Math Helpers ---
@@ -780,6 +1090,9 @@
             <div class="recent-work-title-row">
               <h3 class="recent-work-title">${escapeHTML(item.title)}</h3>
               <div class="recent-work-badges">
+                ${item.profession && getProfessionMeta(item.profession) ? `
+                  <span class="work-badge badge-profession">${escapeHTML(getProfessionMeta(item.profession).badge || getProfessionMeta(item.profession).title)}</span>
+                ` : ""}
                 <span class="work-badge ${statusClass}">${escapeHTML(item.status || "Pending")}</span>
                 <span class="work-badge ${priorityClass}">${escapeHTML(item.priority || "Medium")}</span>
               </div>
@@ -1081,6 +1394,22 @@
       `;
     }
 
+    let professionHTML = "";
+    if (item.profession) {
+      const profMeta = getProfessionMeta(item.profession);
+      if (profMeta) {
+        const badgeLabel = profMeta.badge || profMeta.title;
+        const summary = getWorkProfessionSummary(item);
+        professionHTML = `
+          <span class="work-badge badge-profession" title="Profession: ${escapeHTML(profMeta.title)}">
+            ${profMeta.iconSvg || ""}
+            <span>${escapeHTML(badgeLabel)}</span>
+          </span>
+          ${summary ? `<span class="work-card-profession-detail" title="${escapeHTML(summary)}">${escapeHTML(summary)}</span>` : ""}
+        `;
+      }
+    }
+
     return `
       <div class="work-card">
         <div class="work-card-info">
@@ -1103,6 +1432,7 @@
           </div>
           ${item.description ? `<p class="work-card-desc">${escapeHTML(item.description)}</p>` : ""}
           <div class="work-card-meta">
+            ${professionHTML}
             <span class="work-card-deadline">
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>
               ${escapeHTML(formatDeadlineDisplay(item.deadline) || item.deadline || "No deadline")}
@@ -1265,11 +1595,28 @@
     }
 
     const filtered = allItems.filter(item => {
+      let matchProfession = false;
+      if (item.professionData && typeof item.professionData === "object") {
+        matchProfession = Object.values(item.professionData).some(val =>
+          typeof val === "string" && val.toLowerCase().includes(searchTerm)
+        );
+      }
+      if (!matchProfession && item.profession) {
+        const pMeta = getProfessionMeta(item.profession);
+        if (pMeta) {
+          if (pMeta.title.toLowerCase().includes(searchTerm) || (pMeta.badge && pMeta.badge.toLowerCase().includes(searchTerm))) {
+            matchProfession = true;
+          }
+        }
+      }
+
       const matchSearch =
         item.title.toLowerCase().includes(searchTerm) ||
         (item.client && item.client.toLowerCase().includes(searchTerm)) ||
+        (item.description && item.description.toLowerCase().includes(searchTerm)) ||
         (item.deadline && item.deadline.toLowerCase().includes(searchTerm)) ||
-        (item.deadline && formatDeadlineDisplay(item.deadline).toLowerCase().includes(searchTerm));
+        (item.deadline && formatDeadlineDisplay(item.deadline).toLowerCase().includes(searchTerm)) ||
+        matchProfession;
       const matchStatus = selectedStatus === "All" || item.status === selectedStatus;
       const matchPriority = selectedPriority === "All" || item.priority === selectedPriority;
       return matchSearch && matchStatus && matchPriority;
@@ -1773,10 +2120,138 @@
     const submitBtn = document.getElementById("submit-work-btn");
 
     let editingItemId = null;
+    let activeWorkModalProfession = null;
+    const professionFieldsContainer = document.getElementById("work-profession-fields-container");
+
+    function renderProfessionWorkFields(professionId, initialData = {}) {
+      if (!professionFieldsContainer) return;
+      professionFieldsContainer.innerHTML = "";
+
+      const meta = getProfessionMeta(professionId) || getProfessionMeta("other");
+      if (!meta || !Array.isArray(meta.fields) || meta.fields.length === 0) {
+        return;
+      }
+
+      meta.fields.forEach(field => {
+        const group = document.createElement("div");
+        group.className = "work-form-group";
+
+        const label = document.createElement("label");
+        label.className = "work-label";
+        label.htmlFor = `work-custom-${field.key}`;
+        label.textContent = field.label;
+
+        let inputEl;
+        const curVal = initialData && initialData[field.key] !== undefined ? initialData[field.key] : "";
+
+        if (field.type === "select") {
+          inputEl = document.createElement("select");
+          inputEl.id = `work-custom-${field.key}`;
+          inputEl.name = field.key;
+          inputEl.className = "work-select";
+
+          // Optional default empty option
+          const defaultOpt = document.createElement("option");
+          defaultOpt.value = "";
+          defaultOpt.textContent = field.placeholder || `Select ${field.label}...`;
+          inputEl.appendChild(defaultOpt);
+
+          (field.options || []).forEach(optVal => {
+            const opt = document.createElement("option");
+            opt.value = optVal;
+            opt.textContent = optVal;
+            if (curVal === optVal) {
+              opt.selected = true;
+            }
+            inputEl.appendChild(opt);
+          });
+
+          // If curVal was set but wasn't in standard options (custom value)
+          if (curVal && !(field.options || []).includes(curVal)) {
+            const customOpt = document.createElement("option");
+            customOpt.value = curVal;
+            customOpt.textContent = curVal;
+            customOpt.selected = true;
+            inputEl.appendChild(customOpt);
+          }
+        } else {
+          inputEl = document.createElement("input");
+          inputEl.type = "text";
+          inputEl.id = `work-custom-${field.key}`;
+          inputEl.name = field.key;
+          inputEl.className = "work-input";
+          inputEl.placeholder = field.placeholder || "";
+          inputEl.value = curVal;
+        }
+
+        group.appendChild(label);
+        group.appendChild(inputEl);
+        professionFieldsContainer.appendChild(group);
+      });
+    }
+
+    function collectProfessionWorkFields(professionId) {
+      const data = {};
+      if (!professionFieldsContainer) return data;
+
+      const meta = getProfessionMeta(professionId) || getProfessionMeta("other");
+      if (!meta || !Array.isArray(meta.fields)) return data;
+
+      meta.fields.forEach(field => {
+        const el = document.getElementById(`work-custom-${field.key}`);
+        if (el) {
+          data[field.key] = el.value.trim();
+        }
+      });
+
+      return data;
+    }
 
     const titleInput = document.getElementById("work-form-title");
     const clientInput = document.getElementById("work-form-client");
     const descInput = document.getElementById("work-form-desc");
+
+    function getProfessionWorkPlaceholders(professionId) {
+      switch (professionId) {
+        case "web_dev":
+          return {
+            title: "e.g. Website Redesign",
+            description: "Short description of technical deliverables, pages, or features..."
+          };
+        case "advocate":
+          return {
+            title: "e.g. Property Consultation",
+            description: "Brief summary of legal matter, filings, or representation scope..."
+          };
+        case "tutor":
+          return {
+            title: "e.g. Class 10 Mathematics Tuition",
+            description: "Topics covered, syllabus goals, or session plan..."
+          };
+        case "designer":
+          return {
+            title: "e.g. Brand Identity Design",
+            description: "Short description of creative deliverables, concepts, or asset formats..."
+          };
+        case "consultant":
+          return {
+            title: "e.g. Business Process Audit",
+            description: "Scope of advisory, key findings, or strategic deliverables..."
+          };
+        case "other":
+        default:
+          return {
+            title: "e.g. Custom Client Project",
+            description: "Short description of deliverables or project scope..."
+          };
+      }
+    }
+
+    function applyWorkFormPlaceholders(professionId) {
+      const placeholders = getProfessionWorkPlaceholders(professionId);
+      if (titleInput) titleInput.placeholder = placeholders.title;
+      if (descInput) descInput.placeholder = placeholders.description;
+    }
     const deadlineInput = document.getElementById("work-form-deadline");
     const priorityInput = document.getElementById("work-form-priority");
     const statusInput = document.getElementById("work-form-status");
@@ -1989,9 +2464,12 @@
 
     function openModal() {
       editingItemId = null;
+      activeWorkModalProfession = (currentUser && currentUser.profession) || "other";
       if (modalTitle) modalTitle.textContent = "Add New Work";
       if (submitBtn) submitBtn.textContent = "Add Work";
       resetForm();
+      applyWorkFormPlaceholders(activeWorkModalProfession);
+      renderProfessionWorkFields(activeWorkModalProfession, {});
       pendingAttachmentAction = "none";
       renderAttachmentUI();
       updateRemaining();
@@ -2002,9 +2480,12 @@
     openEditModal = function(item) {
       if (!item) return;
       editingItemId = item.id;
+      activeWorkModalProfession = item.profession || (currentUser && currentUser.profession) || "other";
       if (modalTitle) modalTitle.textContent = "Edit Work";
       if (submitBtn) submitBtn.textContent = "Save Changes";
       resetForm();
+      applyWorkFormPlaceholders(activeWorkModalProfession);
+      renderProfessionWorkFields(activeWorkModalProfession, item.professionData || {});
 
       if (item.attachment && item.attachment.name) {
         pendingAttachmentAction = "keep";
@@ -2039,6 +2520,7 @@
 
     function resetForm() {
       if (form) form.reset();
+      if (professionFieldsContainer) professionFieldsContainer.innerHTML = "";
       if (errorTitle) errorTitle.textContent = "";
       if (errorTotal) errorTotal.textContent = "";
       if (errorReceived) errorReceived.textContent = "";
@@ -2203,8 +2685,18 @@
             const receivedVal = getWorkTotalReceived({ payments });
             const remainingVal = Math.max(0, totalVal - receivedVal);
 
+            const collectedProfData = collectProfessionWorkFields(activeWorkModalProfession);
+            const existingProfData = (existing && typeof existing.professionData === "object" && existing.professionData !== null)
+              ? existing.professionData
+              : {};
+
             const updatedItem = {
               ...existing,
+              profession: existing.profession || activeWorkModalProfession,
+              professionData: {
+                ...existingProfData,
+                ...collectedProfData
+              },
               title: titleVal,
               client: clientInput.value.trim(),
               description: descInput.value.trim(),
@@ -2259,8 +2751,12 @@
               });
             }
 
+            const collectedProfData = collectProfessionWorkFields(activeWorkModalProfession);
+
             const newItem = {
               id: newWorkId,
+              profession: activeWorkModalProfession,
+              professionData: collectedProfData,
               title: titleVal,
               client: clientInput.value.trim(),
               description: descInput.value.trim(),
@@ -2476,6 +2972,17 @@
     if (nameEl) nameEl.textContent = fullName;
     if (emailEl) emailEl.textContent = email;
 
+    // Settings Profession info
+    const profMeta = getProfessionMeta(currentUser ? currentUser.profession : null);
+    const profNameEl = document.getElementById("settings-current-prof-name");
+    const profIconEl = document.getElementById("settings-current-prof-icon");
+    if (profNameEl) {
+      profNameEl.textContent = profMeta ? profMeta.title : "Not Selected";
+    }
+    if (profIconEl) {
+      profIconEl.innerHTML = profMeta ? profMeta.iconSvg : "";
+    }
+
     // Header Profile button
     const headerAvatar = document.getElementById("header-user-avatar");
     const headerName = document.getElementById("header-user-name");
@@ -2500,13 +3007,6 @@
     if (demoBadge) demoBadge.style.display = isDemoMode ? "inline-flex" : "none";
     if (settingsDemoSection) settingsDemoSection.style.display = isDemoMode ? "block" : "none";
     if (dropdownResetDemoBtn) dropdownResetDemoBtn.style.display = isDemoMode ? "flex" : "none";
-
-    const logoutBtn = document.getElementById("logout-btn");
-    if (logoutBtn) {
-      logoutBtn.addEventListener("click", () => {
-        localStorage.removeItem(SESSION_STORAGE_KEY);
-      });
-    }
   }
 
   // --- Feedback & Demo Reset Handling ---
@@ -2570,7 +3070,7 @@
     });
   }
 
-  function resetDemoWorkspace() {
+  async function resetDemoWorkspace() {
     if (!isDemoMode) return;
     const userKey = getUserStorageKey(currentUser.email);
     try {
@@ -2579,16 +3079,39 @@
     } catch (e) {
       console.warn("Failed clearing demo keys", e);
     }
+    let attachmentCleanupFailed = false;
+    if (typeof AttachmentStore !== "undefined" && AttachmentStore.deleteForUser) {
+      try {
+        await AttachmentStore.deleteForUser(DEMO_USER.email);
+      } catch (err) {
+        attachmentCleanupFailed = true;
+        console.warn("Failed clearing demo attachments from IndexedDB:", err);
+      }
+    }
     selectedClientName = null;
     DataStore.items = getInitialDemoWorks();
     DataStore.persist();
+    currentUser.profession = "designer";
+    try {
+      localStorage.setItem(SESSION_STORAGE_KEY, JSON.stringify(currentUser));
+    } catch (e) {}
+    updateUserInfoUI();
     renderAllViews();
-    showConfirmDialog({
-      title: "Demo Reset Complete",
-      message: "The demo workspace has been restored to the initial sample dataset.",
-      okText: "OK",
-      isAlert: true
-    });
+    if (attachmentCleanupFailed) {
+      showConfirmDialog({
+        title: "Demo Reset Partially Complete",
+        message: "The sample works, clients, and payments were restored, but clearing demo attachments from browser storage failed.",
+        okText: "OK",
+        isAlert: true
+      });
+    } else {
+      showConfirmDialog({
+        title: "Demo Reset Complete",
+        message: "The demo workspace has been restored to the initial sample dataset.",
+        okText: "OK",
+        isAlert: true
+      });
+    }
   }
 
   function initUserProfile() {
@@ -2642,6 +3165,174 @@
     if (settingsResetBtn) {
       settingsResetBtn.addEventListener("click", () => {
         handleResetDemo();
+      });
+    }
+
+    const logoutBtn = document.getElementById("logout-btn");
+    if (logoutBtn) {
+      logoutBtn.addEventListener("click", () => {
+        localStorage.removeItem(SESSION_STORAGE_KEY);
+      });
+    }
+  }
+
+  // --- Profession Management Controller ---
+  function initProfessionManagement() {
+    // 1. First-Time Setup Modal
+    const setupModal = document.getElementById("profession-setup-modal");
+    const setupCardsGrid = document.getElementById("setup-profession-cards-grid");
+    const setupConfirmBtn = document.getElementById("setupProfessionConfirmBtn");
+
+    let setupSelectedId = null;
+
+    function bindProfessionCardGrid(gridEl, onSelect) {
+      if (!gridEl) return;
+      const cards = Array.from(gridEl.querySelectorAll(".profession-card"));
+      cards.forEach((card, idx) => {
+        const selectCard = () => {
+          const id = card.getAttribute("data-id");
+          cards.forEach(c => {
+            const isMatch = c.getAttribute("data-id") === id;
+            c.classList.toggle("is-selected", isMatch);
+            c.setAttribute("aria-checked", isMatch ? "true" : "false");
+          });
+          onSelect(id);
+        };
+
+        card.addEventListener("click", selectCard);
+        card.addEventListener("keydown", (e) => {
+          if (e.key === "Enter" || e.key === " ") {
+            e.preventDefault();
+            selectCard();
+          } else if (e.key === "ArrowRight" || e.key === "ArrowDown") {
+            e.preventDefault();
+            const nextCard = cards[(idx + 1) % cards.length];
+            if (nextCard) {
+              nextCard.focus();
+              nextCard.click();
+            }
+          } else if (e.key === "ArrowLeft" || e.key === "ArrowUp") {
+            e.preventDefault();
+            const prevCard = cards[(idx - 1 + cards.length) % cards.length];
+            if (prevCard) {
+              prevCard.focus();
+              prevCard.click();
+            }
+          }
+        });
+      });
+    }
+
+    function renderSetupCards() {
+      if (!setupCardsGrid) return;
+      setupCardsGrid.innerHTML = PROFESSIONS.map(p => `
+        <div class="profession-card" data-id="${p.id}" tabindex="0" role="radio" aria-checked="false">
+          <div class="profession-card-icon">${p.iconSvg}</div>
+          <div class="profession-card-body">
+            <h3 class="profession-card-title">${escapeHTML(p.title)}</h3>
+            <p class="profession-card-desc">${escapeHTML(p.desc)}</p>
+          </div>
+          <div class="profession-card-check">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
+          </div>
+        </div>
+      `).join("");
+
+      bindProfessionCardGrid(setupCardsGrid, (id) => {
+        setupSelectedId = id;
+        if (setupConfirmBtn) {
+          setupConfirmBtn.disabled = false;
+        }
+      });
+    }
+
+    if (setupConfirmBtn) {
+      setupConfirmBtn.addEventListener("click", () => {
+        if (!setupSelectedId) return;
+        saveUserProfession(setupSelectedId);
+        if (setupModal) closeModalElement(setupModal);
+      });
+    }
+
+    // Trigger Setup Modal if user has no profession and is not in demo mode
+    if (currentUser && !isDemoMode && !currentUser.profession) {
+      renderSetupCards();
+      if (setupModal) openModalElement(setupModal);
+    }
+
+    // 2. Settings Page Profession Selector
+    const changeBtn = document.getElementById("settingsChangeProfessionBtn");
+    const pickerWrap = document.getElementById("settings-profession-picker");
+    const settingsGrid = document.getElementById("settings-profession-cards-grid");
+    const cancelBtn = document.getElementById("settingsCancelProfessionBtn");
+    const saveBtn = document.getElementById("settingsSaveProfessionBtn");
+    const toastEl = document.getElementById("settings-profession-toast");
+
+    let settingsSelectedId = currentUser ? currentUser.profession : null;
+
+    function renderSettingsCards() {
+      if (!settingsGrid) return;
+      settingsSelectedId = currentUser ? currentUser.profession : null;
+
+      settingsGrid.innerHTML = PROFESSIONS.map(p => {
+        const isCurrent = p.id === settingsSelectedId;
+        return `
+          <div class="profession-card ${isCurrent ? 'is-selected' : ''}" data-id="${p.id}" tabindex="0" role="radio" aria-checked="${isCurrent ? 'true' : 'false'}">
+            <div class="profession-card-icon">${p.iconSvg}</div>
+            <div class="profession-card-body">
+              <h3 class="profession-card-title">${escapeHTML(p.title)}</h3>
+              <p class="profession-card-desc">${escapeHTML(p.desc)}</p>
+            </div>
+            <div class="profession-card-check">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      bindProfessionCardGrid(settingsGrid, (id) => {
+        settingsSelectedId = id;
+        if (saveBtn) {
+          saveBtn.disabled = (settingsSelectedId === (currentUser ? currentUser.profession : null));
+        }
+      });
+    }
+
+    if (changeBtn && pickerWrap) {
+      changeBtn.addEventListener("click", () => {
+        const isVisible = pickerWrap.style.display !== "none";
+        if (isVisible) {
+          pickerWrap.style.display = "none";
+        } else {
+          renderSettingsCards();
+          pickerWrap.style.display = "block";
+          if (saveBtn) saveBtn.disabled = true;
+          if (toastEl) toastEl.style.display = "none";
+        }
+      });
+    }
+
+    if (cancelBtn && pickerWrap) {
+      cancelBtn.addEventListener("click", () => {
+        pickerWrap.style.display = "none";
+        if (toastEl) toastEl.style.display = "none";
+      });
+    }
+
+    if (saveBtn) {
+      saveBtn.addEventListener("click", () => {
+        if (!settingsSelectedId) return;
+        saveUserProfession(settingsSelectedId);
+        if (pickerWrap) pickerWrap.style.display = "none";
+
+        const meta = getProfessionMeta(settingsSelectedId);
+        if (toastEl && meta) {
+          toastEl.textContent = `Primary profession updated to "${meta.title}".`;
+          toastEl.style.display = "block";
+          setTimeout(() => {
+            if (toastEl) toastEl.style.display = "none";
+          }, 4000);
+        }
       });
     }
   }
@@ -3048,6 +3739,34 @@
       `;
     }
 
+    let professionInvoiceDetailsHTML = "";
+    if (work.profession) {
+      const profMeta = getProfessionMeta(work.profession);
+      if (profMeta) {
+        let itemsHtml = `
+          <div class="invoice-detail-item">
+            <span class="invoice-detail-label">Profession</span>
+            <span class="invoice-detail-value">${escapeHTML(profMeta.title)}</span>
+          </div>
+        `;
+        if (work.professionData && typeof work.professionData === "object") {
+          (profMeta.fields || []).forEach(f => {
+            const rawVal = work.professionData[f.key];
+            const val = rawVal ? String(rawVal).trim() : "";
+            if (val) {
+              itemsHtml += `
+                <div class="invoice-detail-item">
+                  <span class="invoice-detail-label">${escapeHTML(f.label)}</span>
+                  <span class="invoice-detail-value">${escapeHTML(val)}</span>
+                </div>
+              `;
+            }
+          });
+        }
+        professionInvoiceDetailsHTML = itemsHtml;
+      }
+    }
+
     bodyEl.innerHTML = `
       <div class="invoice-sheet" id="invoice-sheet">
         <div class="invoice-header">
@@ -3081,6 +3800,7 @@
               <span class="work-badge ${workStatusClass}">${escapeHTML(workStatus)}</span>
             </span>
           </div>
+          ${professionInvoiceDetailsHTML}
         </div>
 
         <div class="invoice-divider"></div>
@@ -3391,6 +4111,7 @@
   function bootstrap() {
     DataStore.init();
     updateUserInfoUI();
+    initProfessionManagement();
     initUserProfile();
     initFeedbackModal();
     initTheme();

@@ -313,6 +313,40 @@
             </div>
           </div>
 
+          <!-- Workspace & Profession Settings -->
+          <div class="settings-section" id="settings-profession-section">
+            <h3 class="settings-header">Workspace &amp; Profession</h3>
+            <div class="settings-row">
+              <div class="settings-info">
+                <h4>Primary Profession</h4>
+                <p>Your workspace is customized for:</p>
+                <div class="settings-current-profession-wrap">
+                  <span class="settings-prof-badge" id="settings-current-prof-badge">
+                    <span class="settings-prof-icon" id="settings-current-prof-icon"></span>
+                    <strong id="settings-current-prof-name">Web Developer / Digital Freelancer</strong>
+                  </span>
+                </div>
+              </div>
+              <div>
+                <button type="button" class="btn btn-secondary" id="settingsChangeProfessionBtn">Change Profession</button>
+              </div>
+            </div>
+
+            <!-- Collapsible Profession Picker -->
+            <div id="settings-profession-picker" class="settings-profession-picker" style="display: none;">
+              <div class="settings-picker-divider"></div>
+              <p class="settings-picker-hint">Select a new primary profession to adapt your workspace:</p>
+              <div class="profession-cards-grid settings-grid" id="settings-profession-cards-grid" role="radiogroup" aria-label="Select new primary profession">
+                <!-- Dynamically populated from PROFESSIONS config -->
+              </div>
+              <div class="settings-picker-actions">
+                <button type="button" class="btn btn-secondary" id="settingsCancelProfessionBtn">Cancel</button>
+                <button type="button" class="btn btn-primary" id="settingsSaveProfessionBtn" disabled>Save Profession</button>
+              </div>
+              <div id="settings-profession-toast" class="settings-toast-msg" style="display: none;"></div>
+            </div>
+          </div>
+
           <!-- Demo Workspace Settings Card -->
           <div class="settings-section demo-settings-card" id="settings-demo-section">
             <h3 class="settings-header">Demo Workspace</h3>
@@ -368,6 +402,9 @@
             <label for="work-form-deadline" class="work-label">Deadline</label>
             <input type="date" id="work-form-deadline" class="work-input" />
           </div>
+
+          <!-- Profession-Specific Dynamic Fields Container -->
+          <div id="work-profession-fields-container" class="work-profession-fields-container full-width"></div>
 
           <div class="work-form-group full-width">
             <label for="work-form-desc" class="work-label">Description</label>
@@ -706,6 +743,31 @@
       </div>
       <div class="work-modal-footer" style="margin-top: 0; padding: 16px 24px; display: flex; justify-content: flex-end; gap: 10px;">
         <button type="button" class="btn btn-secondary" id="footer-close-feedback-btn">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- First-Time Profession Setup Modal -->
+  <div id="profession-setup-modal" class="work-modal-backdrop" aria-hidden="true">
+    <div class="work-modal-dialog profession-setup-dialog" role="dialog" aria-modal="true" aria-labelledby="profession-setup-heading">
+      <div class="profession-setup-header">
+        <div class="profession-setup-badge">
+          <span>First-Time Setup</span>
+        </div>
+        <h2 id="profession-setup-heading" class="profession-setup-heading">Choose your primary profession</h2>
+        <p class="profession-setup-subtitle">
+          Vorkoo adapts your workspace to how you work. Select your primary profession to get started — you can change this anytime later in Settings.
+        </p>
+      </div>
+
+      <div class="profession-cards-grid" id="setup-profession-cards-grid" role="radiogroup" aria-label="Choose primary profession">
+        <!-- Rendered dynamically by home.js from PROFESSIONS config -->
+      </div>
+
+      <div class="profession-setup-footer">
+        <button type="button" class="btn btn-primary profession-setup-confirm-btn" id="setupProfessionConfirmBtn" disabled>
+          Continue to Workspace &rarr;
+        </button>
       </div>
     </div>
   </div>

@@ -611,7 +611,8 @@
         users.push({
           fullName: inputs.fullName.value.trim(),
           email: emailVal,
-          password: inputs.password.value
+          password: inputs.password.value,
+          profession: null
         });
         saveRegisteredUsers(users);
 
@@ -626,7 +627,8 @@
             localStorage.setItem('vorkoo-current-user', JSON.stringify({
               fullName: 'Demo User',
               email: 'demo@vorkoo.app',
-              isDemo: true
+              isDemo: true,
+              profession: 'designer'
             }));
           } catch (e) {
             console.warn('Could not set demo session', e);

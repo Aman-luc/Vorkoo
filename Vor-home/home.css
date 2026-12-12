@@ -1694,6 +1694,51 @@ button {
 .badge-pay-partially-paid { background: rgba(245, 158, 11, 0.12); color: var(--status-pending); border: 1px solid rgba(245, 158, 11, 0.25); }
 .badge-pay-unpaid { background: rgba(239, 68, 68, 0.12); color: #ef4444; border: 1px solid rgba(239, 68, 68, 0.25); }
 
+/* Profession Badge & Detail on Work Cards */
+.badge-profession {
+  background: rgba(14, 165, 233, 0.1);
+  color: var(--accent-cyan);
+  border: 1px solid rgba(14, 165, 233, 0.28);
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.badge-profession svg {
+  width: 12px;
+  height: 12px;
+  flex-shrink: 0;
+}
+
+.work-card-profession-detail {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 8px;
+  border-radius: 6px;
+  font-size: 0.75rem;
+  font-weight: 500;
+  color: var(--text-secondary);
+  background: var(--bg-surface-hover);
+  border: 1px solid var(--bg-card-border);
+  max-width: 260px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+[data-theme="light"] .badge-profession {
+  background: rgba(14, 165, 233, 0.08);
+  color: #0284c7;
+  border: 1px solid rgba(14, 165, 233, 0.3);
+}
+
+[data-theme="light"] .work-card-profession-detail {
+  background: rgba(241, 245, 249, 0.9);
+  color: var(--text-secondary);
+  border: 1px solid rgba(203, 213, 225, 0.8);
+}
+
 /* Deadline Countdown Indicator */
 .work-deadline-countdown {
   display: inline-flex;
@@ -1799,18 +1844,26 @@ button {
 }
 
 /* Modals */
+body.modal-open {
+  overflow: hidden !important;
+}
+
+body.modal-open .app-content {
+  overflow: hidden !important;
+}
+
 .work-modal-backdrop {
   display: none;
   position: fixed;
-  top: 0;
-  left: 0;
-  width: 100vw;
+  inset: 0;
+  width: 100%;
   height: 100vh;
+  height: 100dvh;
   background: rgba(4, 7, 13, 0.75);
   backdrop-filter: blur(4px);
   z-index: 9999;
   overflow-y: auto;
-  padding: 20px;
+  padding: 16px;
   box-sizing: border-box;
 }
 
@@ -1826,6 +1879,10 @@ button {
   border-radius: 16px;
   width: 100%;
   max-width: 620px;
+  max-height: calc(100vh - 32px);
+  max-height: calc(100dvh - 32px);
+  display: flex;
+  flex-direction: column;
   box-shadow: 0 20px 40px rgba(0, 0, 0, 0.45);
   overflow: hidden;
   animation: vorkooModalFade 0.2s ease-out;
@@ -1842,6 +1899,7 @@ button {
   align-items: center;
   padding: 18px 24px;
   border-bottom: 1px solid var(--bg-card-border);
+  flex-shrink: 0;
 }
 
 .work-modal-heading {
@@ -1865,7 +1923,11 @@ button {
 }
 
 .work-modal-form {
-  padding: 24px;
+  padding: 20px 24px 0;
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
 }
 
 .work-form-grid {
@@ -1880,6 +1942,24 @@ button {
   }
   .full-width {
     grid-column: span 2;
+  }
+}
+
+/* Profession-Specific Work Form Fields Container */
+.work-profession-fields-container {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 16px;
+  width: 100%;
+}
+
+.work-profession-fields-container:empty {
+  display: none;
+}
+
+@media (min-width: 600px) {
+  .work-profession-fields-container {
+    grid-template-columns: 1fr 1fr;
   }
 }
 
@@ -2133,9 +2213,14 @@ button {
   display: flex;
   justify-content: flex-end;
   gap: 12px;
-  margin-top: 24px;
-  padding-top: 16px;
+  margin-top: 20px;
+  padding: 16px 0 20px;
   border-top: 1px solid var(--bg-card-border);
+  position: sticky;
+  bottom: 0;
+  background-color: var(--bg-surface);
+  z-index: 2;
+  flex-shrink: 0;
 }
 
 /* Deadline Conflict Modal */
@@ -3205,6 +3290,234 @@ button {
     padding: 0.2rem 0.45rem;
     font-size: 0.7rem;
     margin-left: 0.25rem;
+  }
+}
+
+/* ========================================
+   PROFESSION SELECTION & WORKSPACE STYLES
+   ======================================== */
+.profession-setup-dialog {
+  max-width: 680px;
+  padding: 24px 28px;
+  max-height: calc(100vh - 32px);
+  max-height: calc(100dvh - 32px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.profession-setup-header {
+  margin-bottom: 20px;
+  text-align: left;
+}
+
+.profession-setup-badge {
+  display: inline-flex;
+  align-items: center;
+  background: var(--accent-cyan-transparent);
+  color: var(--accent-cyan);
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  padding: 4px 10px;
+  border-radius: 9999px;
+  margin-bottom: 10px;
+}
+
+.profession-setup-heading {
+  font-size: 1.35rem;
+  font-weight: 700;
+  color: var(--text-primary);
+  margin: 0 0 6px 0;
+}
+
+.profession-setup-subtitle {
+  font-size: 0.9rem;
+  color: var(--text-secondary);
+  line-height: 1.5;
+  margin: 0;
+}
+
+.profession-cards-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 12px;
+  margin-bottom: 20px;
+}
+
+.profession-card {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  padding: 14px 16px;
+  border-radius: 10px;
+  background-color: var(--bg-dark);
+  border: 1.5px solid var(--bg-card-border);
+  cursor: pointer;
+  transition: border-color var(--transition-fast), background-color var(--transition-fast), transform var(--transition-fast);
+  text-align: left;
+  position: relative;
+  outline: none;
+  user-select: none;
+}
+
+.profession-card:hover {
+  border-color: var(--accent-cyan);
+  background-color: var(--bg-surface-hover);
+  transform: translateY(-1px);
+}
+
+.profession-card:focus-visible {
+  outline: 2px solid var(--accent-cyan);
+  outline-offset: 2px;
+}
+
+.profession-card.is-selected {
+  border-color: var(--accent-cyan);
+  background-color: var(--accent-cyan-transparent);
+  box-shadow: 0 0 0 1px var(--accent-cyan);
+}
+
+.profession-card-icon {
+  color: var(--accent-cyan);
+  flex-shrink: 0;
+  margin-top: 2px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.profession-card-body {
+  flex: 1;
+  min-width: 0;
+}
+
+.profession-card-title {
+  font-size: 0.92rem;
+  font-weight: 600;
+  color: var(--text-primary);
+  margin: 0 0 4px 0;
+  line-height: 1.3;
+}
+
+.profession-card-desc {
+  font-size: 0.78rem;
+  color: var(--text-secondary);
+  margin: 0;
+  line-height: 1.4;
+}
+
+.profession-card-check {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  border: 1.5px solid var(--bg-card-border);
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all var(--transition-fast);
+  margin-top: 2px;
+  color: transparent;
+}
+
+.profession-card.is-selected .profession-card-check {
+  border-color: var(--accent-cyan);
+  background-color: var(--accent-cyan);
+  color: #000;
+}
+
+.profession-setup-footer {
+  display: flex;
+  justify-content: flex-end;
+  padding-top: 14px;
+  border-top: 1px solid var(--bg-card-border);
+}
+
+.profession-setup-confirm-btn {
+  padding: 10px 24px;
+  font-weight: 600;
+}
+
+/* Settings Profession Display & Picker */
+.settings-current-profession-wrap {
+  margin-top: 8px;
+}
+
+.settings-prof-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background-color: var(--bg-dark);
+  border: 1px solid var(--bg-card-border);
+  padding: 6px 14px;
+  border-radius: 8px;
+  font-size: 0.9rem;
+  color: var(--text-primary);
+}
+
+.settings-prof-icon {
+  color: var(--accent-cyan);
+  display: inline-flex;
+  align-items: center;
+}
+
+.settings-profession-picker {
+  margin-top: 16px;
+  padding-top: 16px;
+  border-top: 1px solid var(--bg-card-border);
+}
+
+.settings-picker-hint {
+  font-size: 0.85rem;
+  color: var(--text-secondary);
+  margin-bottom: 12px;
+}
+
+.settings-picker-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 16px;
+}
+
+.settings-toast-msg {
+  margin-top: 12px;
+  padding: 10px 14px;
+  border-radius: 8px;
+  font-size: 0.85rem;
+  background: rgba(16, 185, 129, 0.12);
+  border: 1px solid var(--status-completed);
+  color: var(--status-completed);
+}
+
+@media (max-width: 640px) {
+  .work-modal-backdrop {
+    padding: 12px;
+  }
+  .work-modal-dialog {
+    max-height: calc(100vh - 24px);
+    max-height: calc(100dvh - 24px);
+  }
+  .work-modal-header {
+    padding: 14px 16px;
+  }
+  .work-modal-form {
+    padding: 16px 16px 0;
+  }
+  .work-modal-footer {
+    padding: 12px 0 16px;
+  }
+  .profession-cards-grid {
+    grid-template-columns: 1fr;
+  }
+  .profession-setup-dialog {
+    padding: 18px 14px;
+    max-height: calc(100vh - 24px);
+    max-height: calc(100dvh - 24px);
+  }
+  .profession-setup-confirm-btn {
+    width: 100%;
   }
 }
 
